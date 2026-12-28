@@ -1,0 +1,401 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для тебя, котёнок</title>
+  <style>
+    :root {
+      --bg-deep: #05070f;
+      --bg-card: rgba(12, 17, 34, 0.78);
+      --border: rgba(215, 226, 255, 0.16);
+      --text: #eef3ff;
+      --muted: #9aa8c7;
+      --accent: #e5d4a8;
+      --accent-soft: rgba(229, 212, 168, 0.16);
+      --silver: #cbd8f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(44, 66, 128, 0.32), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 28, 66, 0.45), transparent 50%),
+        var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 28px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(229, 212, 168, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .progress {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--silver), var(--accent));
+      transition: width 0.35s ease;
+    }
+
+    .question-box {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .question-box.active {
+      display: block;
+    }
+
+    .question-text {
+      font-size: 20px;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      position: relative;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      text-align: left;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    button:hover {
+      background: rgba(229, 212, 168, 0.12);
+      border-color: rgba(229, 212, 168, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(229, 212, 168, 0.24), rgba(203, 216, 246, 0.16));
+      border-color: rgba(229, 212, 168, 0.55);
+      font-weight: 500;
+    }
+
+    .dodge-wrap {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      min-height: 56px;
+    }
+
+    #dodge-no {
+      position: relative;
+      text-align: center;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .confession {
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--text);
+      white-space: pre-line;
+      margin-top: 8px;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .restart-btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <main class="card">
+    <div class="badge">ночное небо · для тебя</div>
+    <h1>Котёнок, у меня есть пара вопросов</h1>
+    <p class="subtitle">Ответь честно — в конце тебя ждёт кое-что важное.</p>
+
+    <div class="progress">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section class="question-box active" data-step="0">
+      <p class="question-text">1. Как думаешь, с чего началось моё притяжение к тебе?</p>
+      <div class="options">
+        <button data-next="1" data-note="В точку. Сначала — взгляд, потом всё остальное.">С твоих глаз, в которых легко потеряться</button>
+        <button data-next="1" data-note="И он тоже — сбивает с толку с первых секунд.">С голоса, который хочется слушать бесконечно</button>
+        <button data-next="1" data-note="Абсолютно точно. Ты просто завораживаешь целиком.">Со всего сразу — ты слишком особенная</button>
+      </div>
+    </section>
+
+    <section class="question-box" data-step="1">
+      <p class="question-text">2. Насколько случайно мы пересеклись?</p>
+      <div class="options">
+        <button data-next="2" data-note="Иногда самые важные вещи приходят без предупреждения.">Совсем рандомно, но будто так и должно было быть</button>
+        <button data-next="2" data-note="Согласна — в этом есть что-то почти космическое.">Как будто звёзды решили проверить моё терпение</button>
+      </div>
+    </section>
+
+    <section class="question-box" data-step="2">
+      <p class="question-text">3. Готова узнать, что я на самом деле чувствую?</p>
+      <div class="options">
+        <button data-next="3" data-note="Тогда открываем финал.">Да, рассказывай</button>
+        <button data-next="3" data-note="Скрывать уже бессмысленно.">Я и так догадываюсь, но хочу прочитать</button>
+      </div>
+    </section>
+
+    <section class="question-box" data-step="3">
+      <p class="question-text">4. Останешься рядом не только через экран, но и в жизни?</p>
+      <div class="dodge-wrap" id="dodgeArea">
+        <button class="btn-primary" id="yesBtn">Да</button>
+        <button id="dodge-no">Нет</button>
+      </div>
+      <p class="feedback" id="dodgeFeedback"></p>
+    </section>
+
+    <section class="question-box" data-step="4">
+      <p class="question-text">Для тебя, котёнок</p>
+      <p class="confession">Твои глаза и ты вводишь меня в транс, и я становлюсь бессильной перед тобой. Ради тебя можно спалить любые мосты, ты та, ради которой я готова и буду стараться, чтобы ты была счастлива рядом со мной. Ты девушка, о которой мечтаешь и надеешься, что вот однажды повезёт и ты встретишь её — мне повезло, и я встретила, ещё и так рандомно. Ты единственная, ради которой я буду стараться и стараюсь. Твои глаза словно собрали в себя космос и очаровали меня, ибо в них можно и хочется раствориться и утонуть. Ты та девушка, в которую можно влюбиться с первого взгляда, и это чувство не отступит и будет постоянно преследовать, ибо ты сводишь с ума в хорошем плане. В твой голос невозможно не влюбиться — он завораживает; в тебя невозможно не влюбиться, ибо ты сама по себе завораживаешь и сбиваешь моё дыхание. Я хочу, чтоб ты была рядом со мной, ибо ты уже моя слабость; я жду нашей встречи с трепетом внутри, ибо увидеть тебя — и, я думаю, я умру сразу. Я хочу, чтоб ты знала, что да, я влюблена в тебя, и я не жду ничего в ответ — просто будь и дальше рядышком, не только через экран, но и в жизни.</p>
+    </section>
+
+    <div class="footer-note">
+      <span id="statusText">Шаг 1 из 4</span>
+      <button class="restart-btn" id="restartBtn">Начать сначала</button>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let shootingStars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(220, Math.floor((canvas.width * canvas.height) / 6500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        alpha: Math.random() * 0.8 + 0.2,
+        speed: (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1)
+      }));
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * canvas.width * 0.8,
+        y: Math.random() * canvas.height * 0.35,
+        len: Math.random() * 90 + 50,
+        vx: Math.random() * 7 + 6,
+        vy: Math.random() * 3.5 + 2,
+        life: 1
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (const s of stars) {
+        s.alpha += s.speed;
+        if (s.alpha <= 0.15 || s.alpha >= 1) s.speed *= -1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(232, 240, 255, ${s.alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.len, st.y - st.len * 0.45);
+        ctx.strokeStyle = `rgba(229, 212, 168, ${st.life})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.022;
+        if (st.life <= 0) shootingStars.splice(i, 1);
+      }
+
+      requestAnimationFrame(drawStars);
+    }
+
+    resizeCanvas();
+    drawStars();
+    window.addEventListener("resize", resizeCanvas);
+    setInterval(() => {
+      if (Math.random() < 0.65) spawnShootingStar();
+    }, 2400);
+
+    const boxes = document.querySelectorAll(".question-box");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const dodgeNo = document.getElementById("dodge-no");
+    const dodgeArea = document.getElementById("dodgeArea");
+    const dodgeFeedback = document.getElementById("dodgeFeedback");
+    const yesBtn = document.getElementById("yesBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function showStep(step) {
+      boxes.forEach((box) => {
+        box.classList.toggle("active", Number(box.dataset.step) === step);
+      });
+      const pct = Math.min(100, (step / 4) * 100);
+      progressBar.style.width = `${pct}%`;
+      statusText.textContent = step < 4 ? `Шаг ${step + 1} из 4` : "Финал";
+    }
+
+    document.querySelectorAll("[data-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.dataset.next);
+        showStep(next);
+      });
+    });
+
+    function moveDodgeButton() {
+      const areaRect = dodgeArea.getBoundingClientRect();
+      const btnRect = dodgeNo.getBoundingClientRect();
+      const maxX = Math.max(0, areaRect.width - btnRect.width);
+      const maxY = Math.max(0, 90);
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      dodgeNo.style.position = "absolute";
+      dodgeNo.style.left = `${x}px`;
+      dodgeNo.style.top = `${y}px`;
+      dodgeFeedback.textContent = "Этот вариант в космосе не предусмотрен.";
+    }
+
+    dodgeNo.addEventListener("mouseenter", moveDodgeButton);
+    dodgeNo.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveDodgeButton();
+    });
+    dodgeNo.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveDodgeButton();
+    });
+
+    yesBtn.addEventListener("click", () => {
+      for (let i = 0; i < 6; i++) setTimeout(spawnShootingStar, i * 110);
+      showStep(4);
+    });
+
+    restartBtn.addEventListener("click", () => {
+      dodgeNo.style.position = "relative";
+      dodgeNo.style.left = "";
+      dodgeNo.style.top = "";
+      dodgeFeedback.textContent = "";
+      showStep(0);
+    });
+  </script>
+</body>
+</html>
+
+```
